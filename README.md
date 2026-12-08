@@ -280,7 +280,7 @@ Included in all paid plans. `GetSgpBookmakers` (`GET /v3/sgp/bookmakers`) return
 
 ```go
 const eventID = 61234567
-listed, err := client.GetSgpLegs(ctx, oddsapi.SgpLegsParams{EventID: eventID, Bookmakers: []string{"DraftKings", "BetMGM"}, Markets: []string{"ML", "Totals"}})
+listed, err := client.GetSgpLegs(ctx, oddsapi.SgpLegsParams{EventID: eventID, Bookmakers: []string{"BetRivers", "BetMGM"}, Markets: []string{"ML", "Totals"}})
 if err != nil {
 	log.Fatal(err)
 }

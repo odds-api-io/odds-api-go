@@ -507,12 +507,12 @@ func TestSgpEndpoints(t *testing.T) {
 			if q.Get("sport") != "basketball" {
 				t.Errorf("sport = %q", q.Get("sport"))
 			}
-			w.Write([]byte(`[{"name":"DraftKings","sports":["basketball"],"maxLegs":10,"jurisdiction":"US-WV","status":"live"}]`))
+			w.Write([]byte(`[{"name":"BetRivers","sports":["basketball"],"maxLegs":10,"jurisdiction":"US-MI","status":"live"}]`))
 		case "/v3/sgp/legs":
-			if q.Get("eventId") != "1" || q.Get("bookmakers") != "DraftKings" || q.Get("markets") != "ML,Totals" || q.Get("limit") != "50" || q.Get("skip") != "10" {
+			if q.Get("eventId") != "1" || q.Get("bookmakers") != "BetRivers" || q.Get("markets") != "ML,Totals" || q.Get("limit") != "50" || q.Get("skip") != "10" {
 				t.Errorf("query %v", q)
 			}
-			w.Write([]byte(`{"eventId":1,"status":"pending","date":"2026-11-14T00:30:00Z","bookmakers":[{"bookmaker":"DraftKings","status":"ok"},{"bookmaker":"Hard Rock","status":"temporarily_unavailable","retryable":true,"nextAction":"retry_later","reason":"x","retryAfter":2}],"legs":[{"legId":"1|Totals|221.5||over","market":"Totals","hdp":221.5,"side":"over","bookmakers":{"DraftKings":{"eligible":true,"price":"1.93","updatedAt":"2026-11-12T18:00:00Z"}}}],"hasMore":true}`))
+			w.Write([]byte(`{"eventId":1,"status":"pending","date":"2026-11-14T00:30:00Z","bookmakers":[{"bookmaker":"BetRivers","status":"ok"},{"bookmaker":"Hard Rock","status":"temporarily_unavailable","retryable":true,"nextAction":"retry_later","reason":"x","retryAfter":2}],"legs":[{"legId":"1|Totals|221.5||over","market":"Totals","hdp":221.5,"side":"over","bookmakers":{"BetRivers":{"eligible":true,"price":"1.93","updatedAt":"2026-11-12T18:00:00Z"}}}],"hasMore":true}`))
 		case "/v3/sgp/quote":
 			if r.Method != http.MethodPost || r.Header.Get("Content-Type") != "application/json" {
 				t.Errorf("%s %s", r.Method, r.Header.Get("Content-Type"))
@@ -523,10 +523,10 @@ func TestSgpEndpoints(t *testing.T) {
 				Bookmakers string           `json:"bookmakers"`
 				Legs       []map[string]any `json:"legs"`
 			}
-			if err := json.Unmarshal(body, &req); err != nil || req.EventID != 1 || req.Bookmakers != "DraftKings,Bet365" || len(req.Legs) != 2 || req.Legs[1]["expectedPrice"] != "1.95" {
+			if err := json.Unmarshal(body, &req); err != nil || req.EventID != 1 || req.Bookmakers != "BetRivers,Bet365" || len(req.Legs) != 2 || req.Legs[1]["expectedPrice"] != "1.95" {
 				t.Fatalf("body %s", body)
 			}
-			w.Write([]byte(`{"eventId":1,"quotes":[{"bookmaker":"DraftKings","status":"ok","price":"3.38","legsMultiplied":"3.50","priceAdjustmentPct":"-3.3","legs":[{"legId":"1|ML|||home","price":"1.83"},{"legId":"1|Totals|221.5||over","price":"1.91","hdp":221.5,"priceMoved":true}],"links":{"desktop":"https://d","mobile":"https://m"},"jurisdiction":"US-WV","durationMs":640,"quotedAt":"2026-11-12T18:04:11.230Z","cached":false},
+			w.Write([]byte(`{"eventId":1,"quotes":[{"bookmaker":"BetRivers","status":"ok","price":"3.38","legsMultiplied":"3.50","priceAdjustmentPct":"-3.3","legs":[{"legId":"1|ML|||home","price":"1.83"},{"legId":"1|Totals|221.5||over","price":"1.91","hdp":221.5,"priceMoved":true}],"links":{"desktop":"https://d","mobile":"https://m"},"jurisdiction":"US-MI","durationMs":640,"quotedAt":"2026-11-12T18:04:11.230Z","cached":false},
 				{"bookmaker":"Bet365","status":"unsupported","retryable":false,"nextAction":"choose_other_bookmaker"}]}`))
 		}
 	})
@@ -535,14 +535,14 @@ func TestSgpEndpoints(t *testing.T) {
 	if err != nil || len(books) != 1 || books[0].MaxLegs != 10 || books[0].Status != SgpBookmakerLive {
 		t.Fatalf("bookmakers %+v %v", books, err)
 	}
-	legs, err := c.GetSgpLegs(ctx, SgpLegsParams{EventID: 1, Bookmakers: []string{"DraftKings"}, Markets: []string{"ML", "Totals"}, Limit: 50, Skip: 10})
-	if err != nil || !legs.HasMore || len(legs.Legs) != 1 || *legs.Legs[0].Hdp != 221.5 || legs.Legs[0].Bookmakers["DraftKings"].Price != "1.93" {
+	legs, err := c.GetSgpLegs(ctx, SgpLegsParams{EventID: 1, Bookmakers: []string{"BetRivers"}, Markets: []string{"ML", "Totals"}, Limit: 50, Skip: 10})
+	if err != nil || !legs.HasMore || len(legs.Legs) != 1 || *legs.Legs[0].Hdp != 221.5 || legs.Legs[0].Bookmakers["BetRivers"].Price != "1.93" {
 		t.Fatalf("legs %+v %v", legs, err)
 	}
 	if len(legs.Bookmakers) != 2 || legs.Bookmakers[0].Status != SgpQuoteOK || legs.Bookmakers[1].NextAction != SgpNextRetryLater || !legs.Bookmakers[1].Retryable || legs.Bookmakers[1].RetryAfter != 2 {
 		t.Errorf("legs bookmakers %+v", legs.Bookmakers)
 	}
-	res, err := c.QuoteSgp(ctx, SgpQuoteParams{EventID: 1, Bookmakers: []string{"DraftKings", "Bet365"}, Legs: []SgpQuoteLeg{
+	res, err := c.QuoteSgp(ctx, SgpQuoteParams{EventID: 1, Bookmakers: []string{"BetRivers", "Bet365"}, Legs: []SgpQuoteLeg{
 		{LegID: "1|ML|||home"},
 		{LegID: "1|Totals|221.5||over", ExpectedPrice: "1.95"},
 	}})
@@ -569,8 +569,8 @@ func TestQuoteSgpTrimsBookmakers(t *testing.T) {
 		_ = json.NewDecoder(r.Body).Decode(&got)
 		w.Write([]byte(`{"eventId":1,"quotes":[]}`))
 	})
-	_, err := c.QuoteSgp(context.Background(), SgpQuoteParams{EventID: 1, Bookmakers: []string{" DraftKings ", ""}, Legs: []SgpQuoteLeg{{LegID: "a"}, {LegID: "b"}}})
-	if err != nil || got.Bookmakers != "DraftKings" {
+	_, err := c.QuoteSgp(context.Background(), SgpQuoteParams{EventID: 1, Bookmakers: []string{" BetRivers ", ""}, Legs: []SgpQuoteLeg{{LegID: "a"}, {LegID: "b"}}})
+	if err != nil || got.Bookmakers != "BetRivers" {
 		t.Fatalf("bookmakers %q %v", got.Bookmakers, err)
 	}
 }
