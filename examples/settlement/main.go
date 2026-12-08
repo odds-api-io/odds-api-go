@@ -40,7 +40,7 @@ func main() {
 	if len(tournaments) == 0 {
 		return
 	}
-	odds, err := client.GetOutrightOdds(ctx, tournaments[0].ID.Int64(), "DraftKings", "Betfair Exchange")
+	odds, err := client.GetOutrightOdds(ctx, tournaments[0].ID.Int64(), "FanDuel", "Betfair Exchange")
 	if err != nil {
 		log.Fatal(err)
 	}

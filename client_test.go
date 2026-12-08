@@ -604,10 +604,10 @@ func TestOutrights(t *testing.T) {
 	c := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/v3/outrights/odds":
-			if r.URL.Query().Get("id") != "1001" || r.URL.Query().Get("bookmakers") != "DraftKings" {
+			if r.URL.Query().Get("id") != "1001" || r.URL.Query().Get("bookmakers") != "FanDuel" {
 				t.Errorf("query %v", r.URL.Query())
 			}
-			w.Write([]byte(`{"id":1001,"name":"Open","bookmakers":{"DraftKings":[
+			w.Write([]byte(`{"id":1001,"name":"Open","bookmakers":{"FanDuel":[
 				{"name":"Winner","odds":[{"label":"A","participantId":5,"odds":"8.00"}]},
 				{"name":"Make Cut","odds":[{"label":"A","participantId":5,"yes":"1.20","no":"4.00"}]}]}}`))
 		case "/v3/outrights/results":
@@ -615,11 +615,11 @@ func TestOutrights(t *testing.T) {
 		}
 	})
 	ctx := context.Background()
-	odds, err := c.GetOutrightOdds(ctx, 1001, "DraftKings")
+	odds, err := c.GetOutrightOdds(ctx, 1001, "FanDuel")
 	if err != nil {
 		t.Fatal(err)
 	}
-	mk := odds.Bookmakers["DraftKings"]
+	mk := odds.Bookmakers["FanDuel"]
 	if mk[0].Odds[0].IsYesNo() || !mk[1].Odds[0].IsYesNo() || mk[0].Odds[0].Odds != "8.00" {
 		t.Fatalf("odds %+v", mk)
 	}
