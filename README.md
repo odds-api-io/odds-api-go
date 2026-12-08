@@ -73,7 +73,7 @@ The odds API needs a key from a paid plan. Pick a plan at [**odds-api.io/pricing
 | Esports | CS2, League of Legends, Dota 2 |
 | ...and 30 more | 37 sports in total |
 
-Odds come from **500+ bookmakers**, including Bet365, DraftKings, FanDuel, Betfair, Unibet and SingBet. See the [full coverage list](https://odds-api.io/sportsbooks#coverage).
+Odds come from **500+ bookmakers**, including Bet365, FanDuel, BetMGM, Betfair, Unibet and SingBet. See the [full coverage list](https://odds-api.io/sportsbooks#coverage).
 
 ## Documentation
 
@@ -336,7 +336,7 @@ Outrights are a paid add-on: PGA Tour, DP World Tour, LIV Golf and the majors. A
 
 ```go
 tournaments, err := client.GetOutrights(ctx, oddsapi.OutrightsParams{Sport: "golf", League: "pga-tour"})
-odds, err := client.GetOutrightOdds(ctx, tournaments[0].ID.Int64(), "DraftKings", "Betfair Exchange")
+odds, err := client.GetOutrightOdds(ctx, tournaments[0].ID.Int64(), "FanDuel", "Betfair Exchange")
 
 for _, market := range odds.Bookmakers["Betfair Exchange"] {
 	// Winner, Top 5, Top 5 (Incl. Ties), Top 10, Top 10 (Incl. Ties), Top 20, Top 20 (Incl. Ties), Make Cut
